@@ -3,7 +3,7 @@ package com.runegotchi;
 import com.google.gson.Gson;
 import com.google.gson.JsonSyntaxException;
 import java.util.ArrayList;
-import java.util.EnumMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import net.runelite.api.Skill;
@@ -36,10 +36,16 @@ public class PetStorage
         stored.stage = state.getStage().name();
         stored.trait = state.getTrait().name();
         stored.activeTicks = state.getActiveTicks();
-        stored.satchel = new EnumMap<>(SkillingFind.class);
-        stored.satchel.putAll(state.getSatchel().asMap());
-        stored.influence = new EnumMap<>(Skill.class);
-        stored.influence.putAll(state.getSkillInfluence().asMap());
+        stored.satchel = new LinkedHashMap<>();
+        for (Map.Entry<SkillingFind, Integer> entry : state.getSatchel().asMap().entrySet())
+        {
+            stored.satchel.put(entry.getKey().name(), entry.getValue());
+        }
+        stored.influence = new LinkedHashMap<>();
+        for (Map.Entry<Skill, Integer> entry : state.getSkillInfluence().asMap().entrySet())
+        {
+            stored.influence.put(entry.getKey().name(), entry.getValue());
+        }
         stored.messages = new ArrayList<>(state.getRecentMessages());
         return GSON.toJson(stored);
     }
@@ -62,18 +68,18 @@ public class PetStorage
             Satchel satchel = new Satchel();
             if (stored.satchel != null)
             {
-                for (Map.Entry<SkillingFind, Integer> entry : stored.satchel.entrySet())
+                for (Map.Entry<String, Integer> entry : stored.satchel.entrySet())
                 {
-                    satchel.add(entry.getKey(), entry.getValue());
+                    satchel.add(SkillingFind.valueOf(entry.getKey()), entry.getValue());
                 }
             }
 
             SkillInfluence influence = new SkillInfluence();
             if (stored.influence != null)
             {
-                for (Map.Entry<Skill, Integer> entry : stored.influence.entrySet())
+                for (Map.Entry<String, Integer> entry : stored.influence.entrySet())
                 {
-                    influence.add(entry.getKey(), entry.getValue());
+                    influence.add(Skill.valueOf(entry.getKey()), entry.getValue());
                 }
             }
 
@@ -102,10 +108,8 @@ public class PetStorage
         int activeTicks;
         String stage;
         String trait;
-        EnumMap<SkillingFind, Integer> satchel;
-        EnumMap<Skill, Integer> influence;
+        Map<String, Integer> satchel;
+        Map<String, Integer> influence;
         List<String> messages;
     }
 }
-
-
