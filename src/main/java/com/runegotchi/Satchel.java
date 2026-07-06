@@ -15,7 +15,7 @@ public class Satchel
 
     public void add(SkillingFind find, int amount)
     {
-        if (amount <= 0)
+        if (find == null || amount <= 0)
         {
             return;
         }

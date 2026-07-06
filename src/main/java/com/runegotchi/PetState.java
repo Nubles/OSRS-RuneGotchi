@@ -31,7 +31,14 @@ public class PetState
         this.trait = trait == null ? PetTrait.CURIOUS : trait;
         this.satchel = satchel == null ? new Satchel() : satchel;
         this.skillInfluence = skillInfluence == null ? new SkillInfluence() : skillInfluence;
-        this.recentMessages = recentMessages == null ? new ArrayList<>() : new ArrayList<>(recentMessages);
+        this.recentMessages = new ArrayList<>();
+        if (recentMessages != null)
+        {
+            for (int i = recentMessages.size() - 1; i >= 0; i--)
+            {
+                addMessage(recentMessages.get(i));
+            }
+        }
         this.activeTicks = Math.max(0, activeTicks);
     }
 
