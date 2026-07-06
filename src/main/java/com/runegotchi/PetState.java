@@ -16,19 +16,28 @@ public class PetState
     private final List<String> recentMessages;
     private int activeTicks;
 
-    public PetState(CareStats careStats, PetStage stage, PetTrait trait)
+    public PetState(
+        CareStats careStats,
+        PetStage stage,
+        PetTrait trait,
+        Satchel satchel,
+        SkillInfluence skillInfluence,
+        List<String> recentMessages,
+        int activeTicks
+    )
     {
         this.careStats = careStats == null ? CareStats.fresh() : careStats;
         this.stage = stage == null ? PetStage.HATCHLING : stage;
         this.trait = trait == null ? PetTrait.CURIOUS : trait;
-        this.satchel = new Satchel();
-        this.skillInfluence = new SkillInfluence();
-        this.recentMessages = new ArrayList<>();
+        this.satchel = satchel == null ? new Satchel() : satchel;
+        this.skillInfluence = skillInfluence == null ? new SkillInfluence() : skillInfluence;
+        this.recentMessages = recentMessages == null ? new ArrayList<>() : new ArrayList<>(recentMessages);
+        this.activeTicks = Math.max(0, activeTicks);
     }
 
     public static PetState fresh()
     {
-        PetState state = new PetState(CareStats.fresh(), PetStage.HATCHLING, PetTrait.CURIOUS);
+        PetState state = new PetState(CareStats.fresh(), PetStage.HATCHLING, PetTrait.CURIOUS, null, null, null, 0);
         state.addMessage("A small companion has hatched and is watching your journey.");
         return state;
     }
@@ -95,11 +104,6 @@ public class PetState
     public int getActiveTicks()
     {
         return activeTicks;
-    }
-
-    public void setActiveTicks(int activeTicks)
-    {
-        this.activeTicks = activeTicks;
     }
 
     public void incrementActiveTicks()
